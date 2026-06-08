@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Driver Safety Monitor</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f0f1a;
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #185FA5, #378ADD);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .title { font-size: 20px; font-weight: 600; color: #fff; }
+    .subtitle { font-size: 13px; color: #888; }
+    .live-badge {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 13px; font-weight: 500;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #4caf50;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* ── Main Grid ── */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    /* ── Camera Card ── */
+    .camera-card {
+      background: #1a1a2e;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .camera-feed {
+      position: relative;
+      background: #0d0d1a;
+      aspect-ratio: 4/3;
+    }
+    .camera-feed img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cam-badge {
+      position: absolute;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      backdrop-filter: blur(6px);
+      background: rgba(0,0,0,0.55);
+    }
+    .cam-badge.top-left  { top: 10px; left: 10px; color: #4caf50; }
+    .cam-badge.top-right { top: 10px; right: 10px; color: #FAC775; }
+    .cam-footer {
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 16px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .cam-stat { font-size: 12px; color: #888; text-align: center; }
+    .cam-stat span { display: block; font-size: 15px; font-weight: 600; color: #fff; }
+
+    /* ── Right Panel ── */
+    .right-panel { display: flex; flex-direction: column; gap: 1rem; }
+
+    /* ── Score Card ── */
+    .score-card {
+      background: #1a1a2e;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .score-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+      margin-bottom: 1rem;
+    }
+    .score-ring {
+      position: relative;
+      width: 120px; height: 120px;
+      margin: 0 auto 0.75rem;
+    }
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-number {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 30px; font-weight: 700;
+      color: #fff;
+    }
+    .score-status { font-size: 13px; font-weight: 500; }
+    .score-status.safe   { color: #4caf50; }
+    .score-status.warn   { color: #FAC775; }
+    .score-status.danger { color: #f44336; }
+
+    /* ── Metrics ── */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .metric-card {
+      background: #12121f;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 10px 14px;
+    }
+    .metric-label { font-size: 11px; color: #666; margin-bottom: 4px; }
+    .metric-value { font-size: 20px; font-weight: 600; color: #fff; }
+    .metric-unit  { font-size: 11px; color: #666; font-weight: 400; }
+
+    /* ── Alerts Card ── */
+    .alerts-card {
+      background: #1a1a2e;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .alerts-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px; font-weight: 600;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .alert-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .alert-icon {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .alert-icon.warn   { background: rgba(250,199,117,0.15); color: #FAC775; }
+    .alert-icon.safe   { background: rgba(76,175,80,0.15);   color: #4caf50; }
+    .alert-icon.danger { background: rgba(244,67,54,0.15);   color: #f44336; }
+    .alert-title { font-size: 13px; font-weight: 500; color: #e0e0e0; }
+    .alert-time  { font-size: 11px; color: #666; }
+
+    /* ── Bottom Stats ── */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+    }
+    .stat-card {
+      background: #1a1a2e;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 1rem 1.25rem;
+    }
+    .stat-icon {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    .stat-number { font-size: 24px; font-weight: 700; color: #fff; }
+    .stat-label  { font-size: 12px; color: #666; margin-top: 2px; }
+
+    /* EAR bar */
+    .ear-bar-wrap { margin-top: 8px; }
+    .ear-bar-label {
+      display: flex; justify-content: space-between;
+      font-size: 11px; color: #666; margin-bottom: 4px;
+    }
+    .ear-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .ear-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: #4caf50;
+      transition: width 0.5s, background 0.3s;
+    }
+
+    /* Drowsy overlay */
+    #drowsy-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(244,67,54,0.25);
+      z-index: 999;
+      pointer-events: none;
+      animation: flash 0.5s infinite;
+    }
+    @keyframes flash { 0%,100%{opacity:1} 50%{opacity:0} }
+  </style>
+</head>
+<body>
+
+<div id="drowsy-overlay"></div>
+
+<div style="max-width:960px; margin:0 auto;">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">🚗</div>
+      <div>
+        <div class="title">Driver Safety Monitor</div>
+        <div class="subtitle">Real-time drowsiness detection system</div>
+      </div>
+    </div>
+    <div class="live-badge">
+      <div class="dot"></div>
+      <span>Live</span>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main-grid">
+
+    <!-- Camera -->
+    <div class="camera-card">
+      <div class="camera-feed">
+        <img src="/video_feed" alt="webcam"/>
+        <div class="cam-badge top-left" id="face-badge">👤 Face detected</div>
+        <div class="cam-badge top-right" id="mode-badge">☀️ Day mode</div>
+      </div>
+      <div class="cam-footer">
+        <div class="cam-stat"><span id="ear-val">0.00</span>EAR</div>
+        <div class="cam-stat"><span id="mar-val">0.00</span>MAR</div>
+        <div class="cam-stat"><span id="status-val">--</span>Status</div>
+        <div class="cam-stat"><span>30</span>FPS</div>
+      </div>
+    </div>
+
+    <!-- Right -->
+    <div class="right-panel">
+
+      <!-- Score -->
+      <div class="score-card">
+        <div class="score-label">Safety Score</div>
+        <div class="score-ring">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none"
+              stroke="rgba(255,255,255,0.08)" stroke-width="10"/>
+            <circle cx="60" cy="60" r="50" fill="none"
+              stroke="#4caf50" stroke-width="10"
+              stroke-dasharray="314"
+              stroke-dashoffset="63"
+              stroke-linecap="round"
+              id="score-circle"/>
+          </svg>
+          <div class="score-number" id="score-num">100</div>
+        </div>
+        <div class="score-status safe" id="score-status">
+          ✅ Driving safely
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Blinks</div>
+          <div class="metric-value" id="blink-val">0 <span class="metric-unit">total</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Yawns</div>
+          <div class="metric-value" id="yawn-val">0 <span class="metric-unit">total</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Phone alerts</div>
+          <div class="metric-value" id="phone-val">0 <span class="metric-unit">times</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Total alerts</div>
+          <div class="metric-value" id="total-alerts-val">0 <span class="metric-unit">today</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alerts-card">
+    <div class="alerts-header">
+      <span>Recent Alerts</span>
+      <span style="font-size:12px;color:#666;">Live</span>
+    </div>
+    <div id="alerts-list">
+      <div class="alert-item">
+        <div class="alert-icon safe"><i class="ti ti-check"></i></div>
+        <div>
+          <div class="alert-title">System started — all clear</div>
+          <div class="alert-time">Just now</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom -->
+  <div class="bottom-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(55,138,221,0.15);color:#378ADD;">⏱️</div>
+      <div class="stat-number" id="drive-time">00:00:00</div>
+      <div class="stat-label">Drive duration</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(76,175,80,0.15);color:#4caf50;">📊</div>
+      <div class="stat-number" id="status-big">Active</div>
+      <div class="stat-label">Driver status</div>
+      <div class="ear-bar-wrap">
+        <div class="ear-bar-label">
+          <span>EAR level</span>
+          <span id="ear-pct">0%</span>
+        </div>
+        <div class="ear-bar">
+          <div class="ear-fill" id="ear-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(250,199,117,0.15);color:#FAC775;">🔔</div>
+      <div class="stat-number" id="alert-count">0</div>
+      <div class="stat-label">Total alerts today</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const iconMap = { warn: 'ti-alert-triangle', safe: 'ti-check', danger: 'ti-alert-circle' };
+
+  async function fetchStats() {
+    try {
+      const res  = await fetch('/stats');
+      const data = await res.json();
+
+      // EAR / MAR / Status
+      document.getElementById('ear-val').textContent    = data.ear;
+      document.getElementById('mar-val').textContent    = data.mar;
+      document.getElementById('status-val').textContent = data.status;
+      document.getElementById('status-big').textContent = data.status;
+
+      // Safety score ring
+      const score   = data.safety_score;
+      const offset  = 314 - (314 * score / 100);
+      const circle  = document.getElementById('score-circle');
+      const scoreEl = document.getElementById('score-num');
+      const statusEl = document.getElementById('score-status');
+      circle.setAttribute('stroke-dashoffset', offset);
+      scoreEl.textContent = score;
+      if (score >= 70) {
+        circle.setAttribute('stroke', '#4caf50');
+        statusEl.className = 'score-status safe';
+        statusEl.textContent = '✅ Driving safely';
+      } else if (score >= 40) {
+        circle.setAttribute('stroke', '#FAC775');
+        statusEl.className = 'score-status warn';
+        statusEl.textContent = '⚠️ Getting drowsy';
+      } else {
+        circle.setAttribute('stroke', '#f44336');
+        statusEl.className = 'score-status danger';
+        statusEl.textContent = '🚨 Danger! Pull over!';
+      }
+
+      // Drowsy overlay
+      document.getElementById('drowsy-overlay').style.display =
+        data.status === 'DROWSY' ? 'block' : 'none';
+
+      // Metrics
+      document.getElementById('blink-val').innerHTML  = data.blinks + ' <span class="metric-unit">total</span>';
+      document.getElementById('yawn-val').innerHTML   = data.yawns  + ' <span class="metric-unit">total</span>';
+      document.getElementById('phone-val').innerHTML  = data.phone_alerts + ' <span class="metric-unit">times</span>';
+      document.getElementById('total-alerts-val').innerHTML = data.total_alerts + ' <span class="metric-unit">today</span>';
+      document.getElementById('alert-count').textContent    = data.total_alerts;
+
+      // EAR bar
+      const pct = Math.min(100, Math.round((data.ear / 0.4) * 100));
+      document.getElementById('ear-fill').style.width = pct + '%';
+      document.getElementById('ear-pct').textContent  = pct + '%';
+      document.getElementById('ear-fill').style.background =
+        data.ear < 0.25 ? '#f44336' : '#4caf50';
+
+      // Mode & face badge
+      document.getElementById('mode-badge').textContent =
+        data.mode === 'Night' ? '🌙 Night mode' : '☀️ Day mode';
+      document.getElementById('face-badge').textContent =
+        data.face_detected ? '👤 Face detected' : '❌ No face';
+
+      // Drive time
+      document.getElementById('drive-time').textContent = data.drive_time;
+
+      // Alerts list
+      if (data.alerts && data.alerts.length > 0) {
+        document.getElementById('alerts-list').innerHTML = data.alerts.map(a => `
+          <div class="alert-item">
+            <div class="alert-icon ${a.level}">
+              <i class="ti ${iconMap[a.level] || 'ti-info-circle'}"></i>
+            </div>
+            <div>
+              <div class="alert-title">${a.msg}</div>
+              <div class="alert-time">${a.time}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+    } catch(e) {
+      console.log('Fetch error:', e);
+    }
+  }
+
+  // Har 1 second mein update
+  setInterval(fetchStats, 1000);
+  fetchStats();
+</script>
+</body>
+</html>
